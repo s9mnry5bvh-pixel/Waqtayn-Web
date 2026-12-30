@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Waqtayn</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#00646e"><meta name="apple-mobile-web-app-title" content="Waqtayn">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png">
+<style>
+@font-face{font-family:Alexandria;src:url(fonts/alexandria-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Alexandria;src:url(fonts/alexandria-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04181b);--ink:light-dark(#08282c,#e6f5f4);--mute:light-dark(#4a666a,#9bbcbd);--tile:light-dark(#00646e,#00464e);--soft:light-dark(#e2f4f2,#0b2b30);--line:light-dark(#c3dedc,#1d454a);--hot:light-dark(#c62f4b,#ff8a9b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Alexandria,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.band{padding:24px max(5vw,16px,env(safe-area-inset-right)) 24px max(5vw,16px,env(safe-area-inset-left))}body::before{content:'';position:fixed;z-index:9;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--tile)}[hidden]{display:none!important}.in{max-width:1080px;margin:auto}
+h1,h2,p{margin:0}h1{font-size:32px;line-height:1.05;font-weight:700}h2{font-size:24px;line-height:1.15;font-weight:600}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 12px}
+button,select{cursor:pointer}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+small{font-size:13px;color:var(--mute)}.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#top{background:var(--tile);color:#fff;padding-top:calc(24px + env(safe-area-inset-top))}
+.row{display:flex;gap:8px}.row #q{flex:1}#loc{background:#cdeeea;color:#00454c;border:0;font-weight:600;white-space:nowrap}#loc:disabled{opacity:.7}
+#top .bar2{display:flex;justify-content:space-between;align-items:center;gap:12px}#inst{background:none;color:#fff;border-color:#fff8}
+dialog{border:0;border-radius:16px;padding:22px;max-width:420px;width:calc(100% - 32px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0008}dialog::backdrop{background:#021315b0}dialog p{margin-top:10px}
+dialog label{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:15px}dialog input,#auto{width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--tile)}.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.yes{background:#00646e;color:#fff;border:0;font-weight:600}
+#msg{background:#fff;color:#08282c;border-radius:10px;padding:10px 12px;font-size:15px}
+#top .in{display:grid;gap:16px}
+.ctl{display:grid;gap:12px}
+@media(min-width:680px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}}
+.ctl label,.ctl legend{font-size:14px;margin-bottom:6px;padding:0;display:block}
+#find{position:relative}#q{width:100%;background:#fff;color:#08282c;border:0}
+#q::placeholder{color:#4a666a}
+#hits{position:absolute;z-index:5;inset:100% 0 auto;margin:4px 0 0;padding:4px;list-style:none;background:#fff;color:#08282c;border-radius:10px;max-height:300px;overflow:auto;box-shadow:0 10px 30px #0006}
+#hits li{padding:10px 12px;border-radius:7px;cursor:pointer}#hits li[aria-selected=true],#hits li:hover{background:#cdeeea}
+fieldset{border:0;margin:0;padding:0}.seg{display:grid;grid-template-columns:1fr 1fr;background:#0004;border-radius:10px;padding:4px;gap:4px}
+.seg label{margin:0;position:relative}.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+.seg span{display:block;text-align:center;padding:7px 6px;border-radius:7px;font-size:15px}.seg input:checked+span{background:#fff;color:#00545c;font-weight:600}
+.seg input:focus-visible+span{outline:3px solid #ffb3bf}
+#place{font-size:15px;color:#d3efed}#now{font-size:clamp(28px,6vw,44px);font-weight:700;line-height:1.1}
+</style>
+<div id="v-times" class="view">
+<header id="top" class="band"><div class="in">
+<div class="bar2"><h1>Waqtayn</h1><button id="inst" hidden>Install app</button></div>
+<div class="ctl">
+<div id="find"><label for="q">Location</label><div class="row"><input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="hits" autocomplete="off" placeholder="Search city"><button id="loc" type="button">Use my location</button></div><ul id="hits" role="listbox" hidden></ul></div>
+<fieldset><legend>Asr by madhab</legend><div class="seg"><label><input type="radio" name="m" id="m1" value="1" checked><span>Shafi (1× shadow)</span></label><label><input type="radio" name="m" id="m2" value="2"><span>Hanafi (2× shadow)</span></label></div></fieldset>
+</div>
+<p id="msg" role="status" hidden></p>
+<div aria-live="polite"><p id="place"></p><p id="now" class="num"></p><p id="sub" class="num"></p></div>
+</div></header>
+<dialog id="ask" aria-labelledby="askh"><h2 id="askh">Use your location?</h2><p>Your approximate location sets the prayer times for where you are. It stays on this device and isn’t sent to us or shared.</p><p>If you continue, your phone may ask for permission too.</p>
+<label for="au0"><input type="checkbox" id="au0">Update it each time I open the app</label><div class="yn"><button id="no">Not now</button><button id="yes" class="yes">Continue</button></div></dialog>
+<dialog id="how" aria-labelledby="howh"><h2 id="howh">Add to your Home Screen</h2><p>On iPhone or iPad, open this page in Safari, tap Share, then “Add to Home Screen”.</p><p>On Android, open the browser menu and tap “Install app” or “Add to Home screen”.</p><div class="yn"><span></span><button id="ok" class="yes">Got it</button></div></dialog>
+
+<style>
+#sky{display:block;width:100%;height:270px}#sky text{font:500 13px Alexandria,system-ui,sans-serif}
+#scrub{background:var(--soft);padding-block:12px}#scrub .in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center}
+#t{width:100%;padding:0;accent-color:var(--hot);background:none;border:0}#say{grid-column:1/-1}
+</style>
+<svg id="sky" role="img" aria-label="A stick and its shadow at the chosen time"></svg>
+<div id="scrub" class="band"><div class="in"><input id="t" type="range" min="0" max="1439" aria-label="Time of day"><button id="live">Now</button><p id="say" class="num"></p></div></div>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.bar h2{flex:1 1 220px}
+.r{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:4px 10px;padding:14px 12px;border-top:1px solid var(--line);align-items:baseline}
+.r b{font-weight:600;font-size:18px}.r .s{font-size:20px;font-weight:700}.r .e{font-size:18px}.r small{grid-column:1/-1}
+.hd{font-size:14px;color:var(--mute);border:0;padding-block:4px}.on{background:var(--soft);border-radius:12px;border-color:transparent}.on b{color:var(--hot)}
+.r i{font-style:normal;font-size:14px;color:var(--mute)}
+#warn{background:var(--soft);padding:12px 14px;border-radius:10px;margin-bottom:12px}
+@media(max-width:520px){.bar h2{flex-basis:100%}#d{flex:1}.r{grid-template-columns:1.05fr 1fr 1fr 1fr;padding-inline:6px;column-gap:6px}.r b{font-size:16px}.r .s{font-size:15px;white-space:nowrap}.r .e{font-size:14px}.r{grid-template-columns:.95fr 1.05fr 1fr 1fr!important}.hd{font-size:13px}}
+</style>
+<main class="band"><div class="in">
+<div class="bar"><h2 id="dt"></h2><button id="prev" aria-label="Previous day">‹</button><input id="d" type="date" aria-label="Date"><button id="next" aria-label="Next day">›</button><button id="today">Today</button></div>
+<p id="warn" hidden></p>
+<div class="r hd"><span>Prayer</span><span>Starts</span><span>Best before</span><span>Ends</span></div>
+<div id="list" class="num"></div>
+<p style="margin-top:14px;max-width:70ch"><small>“Best before” is when Jibreel ﷺ led each prayer on the second day (Tirmidhi 149). “Ends” is the outer limit from other hadiths, such as those in Sahih Muslim. A shadow is measured on top of the shadow left at noon.</small></p>
+</div></main>
+
+<style>
+#set{background:var(--soft)}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:14px}.g label{font-size:14px}.g select{width:100%;display:block;margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:12px}th,td{padding:8px 4px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:600}tr.on td{background:var(--soft);font-weight:600;border-radius:0}.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}}
+ul.n{padding-inline-start:20px;max-width:70ch;margin:12px 0 0}.n li{margin-bottom:8px}
+</style>
+<section class="band"><div class="in"><h2 id="mt"></h2><div class="scroll num"><table id="mon"></table></div></div></section>
+</div>
+
+<style>
+.view[hidden]{display:none!important}body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+#tabs{position:fixed;z-index:8;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding:4px max(4px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
+#tabs button{border:0;background:none;display:grid;justify-items:center;gap:2px;padding:5px 2px;font-size:13px;color:var(--mute);min-height:56px;align-content:center}#tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tabs [aria-current]{color:light-dark(#00646e,#7fe0d8);font-weight:600}
+.hdr{background:var(--tile);color:#fff;padding-top:calc(24px + env(safe-area-inset-top))}.hdr p{margin-top:8px;color:#d3efed}
+.pri{background:#00646e;color:#fff;border:0;font-weight:600;padding-inline:20px}
+.note{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:15px}
+#dialw{display:grid;justify-items:center;gap:14px;text-align:center}#dial{width:min(78vw,340px);height:auto;display:block}#aim{font-size:24px;font-weight:700;line-height:1.15}.ok #aim{color:light-dark(#00707a,#7fe0d8)}
+#qbtn{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#ar{position:fixed;z-index:20;inset:0;background:linear-gradient(#7fb9cf,#e7dfc9 55%,#c9b48c);overflow:hidden;color:#fff}#ar video,#ar canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#arx{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;background:#04181bd9;color:#fff;border:0}
+#art{position:absolute;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));background:#04181bd9;border-radius:14px;padding:14px 16px;text-align:center}#art b{font-size:22px;display:block;line-height:1.2}#art span{font-size:14px;color:#d3efed;display:block;margin-top:4px}
+#arr{position:absolute;top:44%;font-size:0;width:64px;height:64px;border-radius:50%;background:#c62f4b;}#arr svg{display:block;margin:15px;width:34px;height:34px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#arr.l{left:16px}#arr.r{right:16px}#arr.l svg{transform:scaleX(-1)}
+.set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.set b{font-weight:600}.set small{display:block}
+.rec{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.rec label{flex:1;display:flex;gap:12px;align-items:center;min-height:44px}.rec input{width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--tile)}.rec small{display:block}.rec button{min-width:84px}
+#play{position:fixed;z-index:9;left:16px;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:560px;margin:auto;background:#00646e;color:#fff;border-radius:14px;padding:12px 12px 12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 28px #0007}#play span{flex:1}#play button{background:#fff;color:#00545c;border:0;font-weight:600}
+</style>
+<div id="v-qibla" class="view" hidden>
+<section class="band hdr"><div class="in"><h1>Qibla</h1><p id="qp"></p></div></section>
+<section class="band"><div class="in" id="dialw"><svg id="dial" viewBox="-182 -190 364 364" role="img" aria-label="Compass showing the direction of the Kaaba"></svg>
+<p id="aim" class="num" aria-live="off"></p><p id="qs"></p>
+<div id="qbtn"><button id="cgo" class="pri">Start compass</button><button id="argo" class="pri">See the Kaaba in AR</button></div>
+<p id="qm" class="note" role="status" hidden></p>
+<small style="max-width:56ch">Hold the phone flat and away from metal, magnets and cars. If the direction seems wrong, move the phone in a figure of eight. Check it against your mosque or a landmark where you can.</small></div></section>
+</div>
+<div id="ar" hidden><video playsinline muted autoplay></video><canvas></canvas><div id="arr" hidden><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div><button id="arx">Close</button><div id="art"><b id="arb" class="num"></b><span id="ars"></span></div></div>
+<dialog id="cam" aria-labelledby="camh"><h2 id="camh">Use your camera?</h2><p>The camera shows what’s in front of you, with a photo of the Kaaba placed in the Qibla direction. Nothing is recorded or sent.</p><p>If you continue, your phone may ask for permission too.</p><div class="yn"><button id="camn">Not now</button><button id="camy" class="yes">Continue</button></div></dialog>
+
+<div id="v-alerts" class="view" hidden>
+<section class="band hdr"><div class="in"><h1>Reminders</h1><p id="ap"></p></div></section>
+<section class="band"><div class="in"><div id="aon"><button id="ago" class="pri">Turn on reminders</button></div><p id="am" class="note" role="status" style="margin-top:12px" hidden></p>
+<div id="aset" hidden><h2 style="margin-top:8px">When a prayer starts</h2><div id="apr" style="margin-top:10px"></div>
+<h2 style="margin-top:28px">Before a prayer ends</h2><div class="set" style="margin-top:10px"><label for="aend"><b>Remind me this long before</b><small>For every prayer that isn’t off</small></label><select id="aend"><option value="0">Off</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option></select></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button id="atest">Send a test in 10 seconds</button><button id="aoff">Turn off reminders</button></div></div></div></section>
+<section class="band" style="background:var(--soft)"><div class="in"><h2>Adhan reciter</h2><div id="recs" style="margin-top:12px" role="radiogroup" aria-label="Adhan reciter"></div><p style="margin-top:14px"><small id="an"></small></p></div></section>
+</div>
+<div id="play" role="status" hidden><span></span><button id="stop">Stop</button></div>
+
+<div id="v-settings" class="view" hidden>
+<section class="band hdr"><div class="in"><h1>Settings</h1></div></section>
+<section id="set" class="band"><div class="in"><h2>Calculation settings</h2><div class="g">
+<label for="fa">Fajr: sun below horizon<select id="fa"><option value="20">20°</option><option value="19.5">19.5°</option><option value="18.5">18.5°</option><option value="18.2">18.2°</option><option value="18" selected>18°</option><option value="17">17°</option><option value="16">16°</option><option value="15">15°</option></select></label>
+<label for="ia">Isha: twilight gone<select id="ia"><option value="18" selected>White twilight, 18°</option><option value="17">17°</option><option value="16">Red twilight, late, 16°</option><option value="15">Red twilight, middle, 15°</option><option value="14">Red twilight, early, 14°</option></select></label>
+<label for="hl">When twilight never ends<select id="hl"><option value="7" selected>One-seventh of the night</option><option value="2">Middle of the night</option><option value="a">Angle ÷ 60 of the night</option></select></label>
+<label for="tz">Time zone<select id="tz"></select></label>
+<label for="ck">Clock<select id="ck"><option value="12" selected>12-hour</option><option value="24">24-hour</option></select></label>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:18px"><label for="auto" style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="auto">Update my location each time I open the app</label><button id="forget">Forget my location</button><a href="privacy.html" style="color:inherit">Privacy policy</a></div>
+</div></section>
+<section class="band" id="wid" hidden><div class="in"><h2>Home Screen widgets</h2><ul class="n"><li id="wi">Touch and hold an empty part of the Home Screen, tap Edit, then Add Widget, and search for Waqtayn. Lock Screen widgets are there too.</li><li id="wa">Touch and hold an empty part of the Home screen, tap Widgets, then find Waqtayn.</li><li>Widgets use the place, madhab and clock you chose here. Open the app after you travel so they follow.</li></ul></div></section>
+<section class="band" style="padding-top:0"><div class="in"><h2>What to know before relying on this</h2><ul class="n">
+<li>Times are calculated for a flat horizon at ground level. Hills, height and weather can shift them by a few minutes. For fasting, or praying close to a limit, follow your local mosque or authority.</li>
+<li>Isha’s end is the middle of the night, from sunset to Fajr. Both schools still count Isha as valid until Fajr, though delaying it past midnight is discouraged.</li>
+<li>For Asr, delaying until the sun turns yellow without need is disliked. That has no exact clock time, so it isn’t shown.</li>
+<li>In the Hanafi setting, Dhuhr runs until the 2× shadow. The stricter course is to pray it before 1×, which is why that stays as “Best before”. Hanafi Asr starts at the 2× mark where Jibreel ﷺ prayed on the second day, so its “Best before” is the yellowing of the sun instead.</li>
+<li>Hijri dates use the Umm al-Qura calendar and may differ from local moon sighting.</li>
+<li>City locations come from <a target="_blank" rel="noopener" href="https://www.geonames.org" style="color:inherit">GeoNames</a> (CC BY 4.0).</li>
+<li>Adhan by Ahmed Khalaf (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/" style="color:inherit">CC BY 4.0</a>, levelled and shortened for alerts), and by Aaqib Azeez and Adam-synagda (CC0).</li>
+<li>The compass is corrected to true north with the World Magnetic Model.</li>
+</ul></div></section>
+
+</div>
+<nav id="tabs" aria-label="Main"><button data-v="times"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Times</button><button data-v="qibla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M4 21V9l8-3 8 3v12zM4 13l8-2.5 8 2.5"/></svg>Qibla</button><button data-v="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>Reminders</button><button data-v="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</button></nav>
+<script src="native.js"></script><script src="qibla.js"></script><script src="tz.js"></script>
+<script>{
+const $=i=>document.getElementById(i),R=Math.PI/180,MIN=6e4,HR=36e5;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* ---- astronomy ---- */
+const sun=(t,lat,lon)=>{const u=t/864e5-10957.5,n=u+69/86400,T=n/36525,M=(357.52911+35999.05029*T)*R,om=(125.04-1934.136*T)*R;
+ const l=(280.46646+36000.76983*T+(1.914602-.004817*T)*Math.sin(M)+.019993*Math.sin(2*M)+.000289*Math.sin(3*M)-.00569-.00478*Math.sin(om))*R,e=(23.439291-.0130042*T+.00256*Math.cos(om))*R;
+ const ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),dc=Math.asin(Math.sin(e)*Math.sin(l));
+ const H=(((280.46061837+360.98564736629*u+lon-ra/R+180)%360)+360)%360-180;
+ return{H,alt:Math.asin(Math.sin(lat*R)*Math.sin(dc)+Math.cos(lat*R)*Math.cos(dc)*Math.cos(H*R))/R}};
+const fmtC={};
+const off=(t,tz)=>{const f=fmtC[tz]??=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'});const p={};for(const x of f.formatToParts(t))p[x.type]=+x.value;return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-Math.floor(t/1000)*1000};
+const wall=(ds,min,tz)=>{const[y,m,d]=ds.split('-').map(Number),w=Date.UTC(y,m-1,d)+min*MIN;let t=w-off(w,tz);return w-off(t,tz)};
+const dayOf=(t,tz)=>new Date(t+off(t,tz)).toISOString().slice(0,10);
+const addD=(ds,n)=>new Date(Date.parse(ds+'T00:00Z')+n*864e5).toISOString().slice(0,10);
+const cross=(noon,dir,a,lat,lon)=>{let x=noon,y=noon+dir*12*HR;if(sun(x,lat,lon).alt<a||sun(y,lat,lon).alt>a)return null;for(let i=0;i<34;i++){const m=(x+y)/2;sun(m,lat,lon).alt>a?x=m:y=m}return(x+y)/2};
+const base=(ds,L,o)=>{let lat=L.lat,polar=false,noon=wall(ds,720,L.tz);for(let i=0;i<3;i++)noon-=sun(noon,lat,L.lon).H/15.041*HR;
+ const go=()=>({noon,rise:cross(noon,-1,-.833,lat,L.lon),set:cross(noon,1,-.833,lat,L.lon)});let b=go();
+ if(!b.rise||!b.set||sun(noon,lat,L.lon).alt<1){polar=true;lat=Math.sign(lat)*45;b=go()}
+ b.s0=1/Math.tan(sun(noon,lat,L.lon).alt*R);b.lat=lat;b.polar=polar;
+ b.asr=k=>cross(noon,1,Math.atan(1/(k+Math.abs(b.s0)))/R,lat,L.lon);
+ b.f=cross(noon,-1,-o.fa,lat,L.lon);b.i=cross(noon,1,-o.ia,lat,L.lon);b.lit=cross(noon,-1,-6,lat,L.lon);return b};
+const day=(ds,L,o)=>{const p=base(addD(ds,-1),L,o),b=base(ds,L,o),n=base(addD(ds,1),L,o);
+ const part=a=>o.hl==='a'?a/60:1/+o.hl;
+ const faj=(c,pr)=>c.f??c.rise-(c.rise-pr.set)*part(o.fa);
+ const fajr=faj(b,p),nf=faj(n,b),estF=b.f==null,estI=b.i==null,isha=b.i??b.set+(n.rise-b.set)*part(o.ia);
+ const N=nf-b.set,third=b.set+N/3,half=b.set+N/2,a1=b.asr(1),a2=b.asr(2);
+ return{...b,fajr,isha,estF,estI,nf,third:third>isha?third:null,half:half>isha?half:null,lit:b.lit>fajr?b.lit:null,a1,a2,asr1:a1,A:o.m===2?a2:a1}};
+/* ---- state ---- */
+const HOME={n:'Dubai, United Arab Emirates',lat:25.2048,lon:55.2708,tz:'Asia/Dubai'};
+let S={auto:false,L:{n:'Dubai, United Arab Emirates',lat:25.2048,lon:55.2708,tz:'Asia/Dubai'},m:1,fa:18,ia:18,hl:'7',ck:'12'},picked=false,cities=[],ds=null,scrub=null,D,P;
+try{const v=JSON.parse(localStorage.getItem('pt1'));if(v){S={...S,...v};picked=!!v.L}}catch{}
+const keep=()=>{try{const{L,...x}=S;localStorage.setItem('pt1',JSON.stringify(picked?S:x))}catch{}},save=keep;
+const up=t=>Math.ceil(t/MIN)*MIN,near=t=>Math.round(t/MIN)*MIN,down=t=>Math.floor(t/MIN)*MIN;
+const T=t=>new Intl.DateTimeFormat('en-GB',{timeZone:S.L.tz,...(S.ck==='12'?{hour:'numeric',minute:'2-digit',hour12:true}:{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}).format(t).replace(/^0(?=:.*[ap]m)/,'12');
+const dur=x=>{const m=Math.max(1,Math.ceil(x/MIN)),h=Math.floor(m/60);return(h?h+' h ':'')+(m%60||!h?m%60+' min':'')};
+const Q=t=>T(t).replace(/ [ap]m/,'');
+const rows=d=>{const h=S.m===2,is=up(d.isha),as=up(d.A);return[
+ {n:'Fajr',s:near(d.fajr),b:d.lit&&down(d.lit),e:down(d.rise),x:(d.estF?'Estimated start':'True dawn')+(d.lit?', best before the sky is well lit (approximate)':'')+', ends at sunrise'},
+ {n:'Dhuhr',s:up(d.noon),b:h?down(d.a1):as,e:as,x:h?'Sun past its highest point, best before 1×, ends at 2× shadow':'Sun past its highest point, ends at 1× shadow'},
+ {n:'Asr',s:as,b:h?null:down(d.a2),bt:'Before sun yellows',e:down(d.set),x:h?'2× shadow, ends at sunset':'1× shadow, best before 2×, ends at sunset'},
+ {n:'Maghrib',s:up(d.set),b:null,bt:'Pray promptly',e:is,x:'Sunset, ends when twilight is gone'},
+ {n:'Isha',s:is,b:d.third&&down(d.third),bt:'Pray promptly',e:down(d.half??d.nf),x:(d.estI?'Estimated start':'Twilight gone')+(d.third?', best before one-third of the night':'')+(d.half?', ends at the middle of the night':', ends at Fajr because the night is so short')}]};
+/* ---- drawing ---- */
+const mix=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-k)+parseInt(b.substr(i,2),16)*k).toString(16).padStart(2,'0')).join('');
+const stops=[[-18,'#071a33','#0c2b4a','#24313d'],[-8,'#163a63','#7a5a86','#4b4a50'],[-1,'#3f7fa6','#ff9d86','#a5826e'],[8,'#58b4cf','#ffe0b8','#dcb98a'],[25,'#2f9fc6','#c5ecef','#ecd2a2']];
+const pal=a=>{if(a<=-18)return stops[0].slice(1);for(let i=1;i<stops.length;i++)if(a<stops[i][0]){const p=stops[i-1],q=stops[i],k=(a-p[0])/(q[0]-p[0]);return[1,2,3].map(j=>mix(p[j],q[j],k))}return stops.at(-1).slice(1)};
+const at=()=>scrub==null?Date.now():wall(ds,scrub,S.L.tz);
+const draw=()=>{const g=$('sky'),W=g.clientWidth||360,H=270,gy=196,t=at(),a=sun(t,S.L.lat,S.L.lon).alt,[c1,c2,c3]=pal(a),s0=Math.abs(D.s0);
+ const x0=Math.max(80,W*.26),u=Math.min(92,(W-x0-34)/(s0+2.15)),top=gy-u,ink=a>4?'#10292c':'#fff';
+ let o=`<defs><linearGradient id="k" x2="0" y2="1"><stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#k)"/>`;
+ if(a<-6)for(let i=0;i<46;i++)o+=`<circle cx="${i*197.3%W}" cy="${i*61.7%150+8}" r="${i%5?.9:1.6}" fill="#fff" opacity="${Math.min(1,(-a-6)/10)}"/>`;
+ o+=`<path d="M0 ${gy-8}Q${W*.2} ${gy-34} ${W*.45} ${gy-10}T${W} ${gy-22}V${H}H0Z" fill="${mix(c3,c2,.45)}"/><rect y="${gy}" width="${W}" height="${H-gy}" fill="${c3}"/>`;
+ if(a>0){const s=1/Math.tan(a*R),tip=x0+s*u,ca=Math.cos(a*R),sa=Math.sin(a*R),k=Math.min((x0-30)/Math.max(ca,.001),(top-32)/Math.max(sa,.001)),sx=x0-ca*k,sy=top-sa*k;
+  o+=`<circle cx="${sx}" cy="${sy}" r="34" fill="#fff" opacity=".28"/><circle cx="${sx}" cy="${sy}" r="21" fill="#fffbe6"/><path d="M${sx} ${sy}L${tip} ${gy}" stroke="#fff" stroke-width="2" stroke-dasharray="3 6" opacity=".8"/><path d="M${x0-5} ${gy}H${tip}L${tip-6} ${gy+9}H${x0-1}Z" fill="#3a2f35" opacity=".78"/>`}
+ o+=`<rect x="${x0-5}" y="${top}" width="10" height="${u+2}" rx="2" fill="#00646e"/><rect x="${x0-5}" y="${top}" width="4" height="${u+2}" fill="#5cc3c0"/>`;
+ [[s0,'Noon',0],[s0+1,'+1×',1],[s0+2,'+2×',2]].forEach(([s,l,k])=>{const x=x0+s*u,on=k===S.m,y=gy+(k===1&&u<40?48:32);o+=`<path d="M${x} ${gy-6}V${y-14}" stroke="${on?'#c62f4b':ink}" stroke-width="${on?4:2}"/>`;
+  if(k||s*u>30)o+=on?`<rect x="${x-20}" y="${y-13}" width="40" height="20" rx="6" fill="#c62f4b"/><text x="${x}" y="${y+2}" text-anchor="middle" fill="#fff">${l}</text>`:`<text x="${x}" y="${y+2}" text-anchor="middle" fill="${ink}">${l}</text>`});
+ g.innerHTML=o;
+ const s=a>0?1/Math.tan(a*R):0;$('say').textContent=`${T(t)}: `+(a>.5?`shadow is ${s>20?'over 20':s.toFixed(2)}× the stick’s height.`+(D.polar?'':` It was ${s0.toFixed(2)}× at noon.`):a>-.84?'the sun is on the horizon.':`the sun is ${(-a).toFixed(0)}° below the horizon.`);
+ if(scrub==null)$('t').value=Math.floor((t+off(t,S.L.tz))/MIN)%1440};
+/* ---- text ---- */
+const status=()=>{const t=Date.now(),td=dayOf(t,S.L.tz),o=S,d0=rows(day(addD(td,-1),S.L,o)),d1=rows(day(td,S.L,o)),d2=rows(day(addD(td,1),S.L,o)),all=[d0[4],...d1,d2[0]];
+ const c=all.findLast(r=>t>=r.s&&t<r.e),nx=all.find(r=>r.s>t);$('now').textContent=c?`${c.n}, ${dur(c.e-t)} left`:`${nx.n} in ${dur(nx.s-t)}`;
+ $('sub').textContent=(c?`Ends ${T(c.e)}. `:'')+(nx?`${c?'Next: ':''}${nx.n} at ${T(nx.s)}`:'');
+ $('place').textContent=`${S.L.n} · ${T(t)}`;return td===ds&&c&&d1.includes(c)?c.n:''};
+const nice=(s,o)=>new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',...o}).format(Date.parse(s+'T12:00Z'));
+const list=()=>{const cur=status();$('list').innerHTML=P.map(r=>`<div class="r${r.n===cur?' on':''}"><b>${r.n}</b><span class="s">${T(r.s)}</span><span class="e">${r.b?T(r.b):`<i>${r.bt||'—'}</i>`}</span><span class="e">${T(r.e)}</span><small>${r.x}</small></div>`).join('')};
+const all=()=>{const td=dayOf(Date.now(),S.L.tz);ds||=td;D=day(ds,S.L,S);P=rows(D);$('d').value=ds;let hj='';try{hj=nice(ds,{calendar:'islamic-umalqura',day:'numeric',month:'long',year:'numeric'})}catch{}
+ $('dt').innerHTML=nice(ds,{weekday:'long',day:'numeric',month:'long'})+`<br><small>${esc(hj)}</small>`;
+ const w=D.polar?'The sun does not rise and set normally here on this date. These times are estimated from latitude 45° at the same longitude. Ask a local scholar or mosque which times to follow.':D.estF||D.estI?'Twilight does not fully end here on this date, so the marked start times are estimates. Mosques use different methods; you can change it in the settings below.':'';$('warn').textContent=w;$('warn').hidden=!w;
+ list();draw();window.more?.changed();
+ const m=ds.slice(0,7),n=new Date(Date.UTC(+ds.slice(0,4),+ds.slice(5,7),0)).getUTCDate();$('mt').textContent='Start times in '+nice(ds,{month:'long',year:'numeric'});
+ $('mon').innerHTML='<thead><tr><th>Day</th><th>Fajr</th><th>Sunrise</th><th>Dhuhr</th><th>Asr</th><th>Maghrib</th><th>Isha</th></tr></thead><tbody>'+Array.from({length:n},(_,i)=>{const k=m+'-'+String(i+1).padStart(2,'0'),e=day(k,S.L,S),r=rows(e);return`<tr${k===ds?' class="on"':''}><td>${nice(k,{weekday:'short',day:'numeric'})}</td><td>${Q(r[0].s)}</td><td>${Q(r[0].e)}</td>${[1,2,3,4].map(j=>`<td>${Q(r[j].s)}</td>`).join('')}</tr>`}).join('')+'</tbody>'};
+/* ---- controls ---- */
+const zones=()=>{let z=[];try{z=Intl.supportedValuesOf('timeZone')}catch{}if(!z.includes(S.L.tz))z=[S.L.tz,...z];$('tz').innerHTML=z.map(x=>`<option>${esc(x)}</option>`).join('');$('tz').value=S.L.tz};
+const sync=()=>{$('m'+S.m).checked=true;for(const k of['fa','ia','hl','ck'])$(k).value=String(S[k]);zones()};
+const setL=L=>{const follow=!ds||ds===dayOf(Date.now(),S.L.tz);S.L=L;if(follow)ds=null;scrub=null;$('q').value='';zones();all()};
+const pick=L=>{$('msg').hidden=true;asked++;if(!L.gps)S.auto=false;$('auto').checked=S.auto;picked=true;setL(L);save();shut();$('q').blur()};
+const reg=(()=>{try{return new Intl.DisplayNames('en',{type:'region'})}catch{return{of:x=>x}}})();
+const label=c=>`${c.n}, ${c.r?c.r+', ':''}${reg.of(c.c)}`,norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f‘’'`ʼ]/g,'').toLowerCase().replace(/[øœłıđðßæə]/g,c=>({ø:'o',œ:'oe',ł:'l',ı:'i',đ:'d',ð:'d',ß:'ss',æ:'ae',ə:'a'})[c]);
+const zoneAt=(a,o)=>{try{const z=tzlookup(a,o);new Intl.DateTimeFormat('en',{timeZone:z});return z}catch{return null}};
+let asked=0;
+/* ---- device location, only after consent ---- */
+const nearest=(lat,lon)=>{let b=null,bd=1e9;for(const x of cities){const dl=Math.abs(x.lon-lon),q=(x.lat-lat)**2+(Math.min(dl,360-dl)*Math.cos(lat*R))**2;if(q<bd){bd=q;b=x}}return bd<1?b:null};
+const named=(lat,lon)=>{const b=nearest(lat,lon);return b?`Near ${label(b)}`:`My location (${lat.toFixed(2)}, ${lon.toFixed(2)})`};
+const tell=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+const locate=async quiet=>{const n=++asked,B=$('loc');B.disabled=true;B.textContent='Finding…';if(!quiet)tell('');
+ try{const p=await window.appShell.locate();if(n!==asked)return;const lat=+p.lat.toFixed(2),lon=+p.lon.toFixed(2);
+  pick({n:named(lat,lon),lat,lon,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||zoneAt(lat,lon)||S.L.tz,gps:true})}
+ catch(e){if(n!==asked)return;if(e?.denied){S.auto=false;$('auto').checked=false;save()}
+  if(!quiet)tell(e?.denied?'Location is turned off for this app. Allow it in your phone’s settings, or search for your city.':'Your location couldn’t be found. Check that location services are on, or search for your city.')}
+ finally{B.disabled=false;B.textContent='Use my location'}};
+$('loc').onclick=()=>{if(S.ok)return locate();$('au0').checked=S.auto;$('ask').showModal()};
+$('no').onclick=()=>{$('ask').close();$('auto').checked=S.auto};
+$('yes').onclick=()=>{S.ok=true;S.auto=$('au0').checked;$('auto').checked=S.auto;save();$('ask').close();locate()};
+$('ask').addEventListener('cancel',()=>{$('auto').checked=S.auto});
+$('auto').addEventListener('change',e=>{if(e.target.checked&&!S.ok){$('au0').checked=true;$('ask').showModal();return}S.auto=e.target.checked;save();if(S.auto)locate()});
+$('forget').onclick=()=>{asked++;S.ok=false;S.auto=false;$('auto').checked=false;if(S.L.gps){picked=false;const z=Intl.DateTimeFormat().resolvedOptions().timeZone,c=cities.find(c=>c.tz===z);setL(c&&z!==HOME.tz?{n:label(c),lat:c.lat,lon:c.lon,tz:c.tz}:HOME)}
+ try{localStorage.removeItem('pt1')}catch{}if(picked)save();else keep();tell('Your location has been removed from this app. To withdraw permission as well, use your phone’s settings.');window.more?.show('times');scrollTo(0,0)};
+/* ---- installing the website version ---- */
+let prompt0=null;const web=!window.appShell?.native,alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(web&&!alone){$('inst').hidden=false;addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt0=e});addEventListener('appinstalled',()=>{$('inst').hidden=true})}
+$('inst').onclick=async()=>{if(prompt0){prompt0.prompt();prompt0=null}else $('how').showModal()};$('ok').onclick=()=>$('how').close();
+if(web&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let hits=[],sel=0;const shut=()=>{$('hits').hidden=true;$('q').setAttribute('aria-expanded','false');$('q').removeAttribute('aria-activedescendant')};
+const show=()=>{const v=$('q').value.trim();if(!v)return shut();const c=v.match(/^(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)$/);let msg='';hits=[];
+ if(c){const lat=+c[1],lon=+c[2];if(Math.abs(lat)<=90&&Math.abs(lon)<=180){let b=null,bd=1e9;for(const x of cities){const dl=Math.abs(x.lon-lon),q=(x.lat-lat)**2+(Math.min(dl,360-dl)*Math.cos(lat*R))**2;if(q<bd){bd=q;b=x}}
+  hits=[{n:`${lat}, ${lon}`,lat:Math.max(-89.9,Math.min(89.9,lat)),lon,tz:zoneAt(lat,lon)||b?.tz||S.L.tz,t:`${lat}, ${lon}`+(b&&bd<4?` (near ${label(b)})`:'')}]}else msg='Latitude is −90 to 90 and longitude is −180 to 180.'}
+ else if(!cities.length)msg='Loading the city list…';
+ else{const[a,...rest]=norm(v).split(',').map(s=>s.trim()),tail=rest.join(' '),A=[],B=[];for(const x of cities){const i=x.k.indexOf(a);if(i<0||(tail&&!norm(label(x)).includes(tail)))continue;(i===0||x.k[i-1]===' '?A:B).push(x);if(A.length>7)break}
+  hits=[...A,...B].slice(0,8).map(x=>({n:label(x),lat:x.lat,lon:x.lon,tz:x.tz,t:label(x)}));if(!hits.length)msg='No city found. Try a nearby city, or type coordinates such as 25.2, 55.3.'}
+ sel=0;$('hits').innerHTML=hits.length?hits.map((h,i)=>`<li role="option" id="h${i}" data-i="${i}" aria-selected="${!i}">${esc(h.t)}</li>`).join(''):`<li>${esc(msg)}</li>`;$('hits').hidden=false;$('q').setAttribute('aria-expanded','true')};
+const take=i=>{const h=hits[i];if(h)pick({n:h.n,lat:h.lat,lon:h.lon,tz:h.tz})};
+$('q').addEventListener('input',show);$('q').addEventListener('blur',()=>setTimeout(shut,180));
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();take(sel)}else if(e.key==='Escape')shut();else if(/Arrow(Up|Down)/.test(e.key)&&hits.length){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+hits.length)%hits.length;[...$('hits').children].forEach((l,i)=>l.setAttribute('aria-selected',i===sel));$('q').setAttribute('aria-activedescendant','h'+sel)}});
+$('hits').addEventListener('mousedown',e=>e.preventDefault());$('hits').addEventListener('click',e=>{const l=e.target.closest('[data-i]');if(l)take(+l.dataset.i)});
+for(const k of[1,2])$('m'+k).addEventListener('change',()=>{S.m=k;save();all()});
+for(const k of['fa','ia','hl','ck'])$(k).addEventListener('change',e=>{S[k]=k==='fa'||k==='ia'?+e.target.value:e.target.value;save();all()});
+$('tz').addEventListener('change',e=>{S.L={...S.L,tz:e.target.value};picked=true;save();all()});
+const go=x=>{ds=x;scrub=x===dayOf(Date.now(),S.L.tz)?null:+$('t').value;all()};
+$('prev').onclick=()=>go(addD(ds,-1));$('next').onclick=()=>go(addD(ds,1));$('today').onclick=$('live').onclick=()=>go(dayOf(Date.now(),S.L.tz));$('d').addEventListener('change',e=>{if(e.target.value)go(e.target.value)});
+$('t').addEventListener('input',e=>{scrub=+e.target.value;draw()});
+/* ---- start ---- */
+sync();$('auto').checked=S.auto;if(S.auto&&S.ok)locate(true);
+let seen=Date.now();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;list();draw();if(S.auto&&S.ok&&Date.now()-seen>6e5){seen=Date.now();locate(true)}});all();const ro=new ResizeObserver(draw);ro.observe($('sky'));
+let last=dayOf(Date.now(),S.L.tz);setInterval(()=>{const n=dayOf(Date.now(),S.L.tz);if(n!==last&&ds===last){last=n;ds=n;all()}else{last=n;list();if(scrub==null)draw()}},15000);
+fetch('cities.csv').then(r=>{if(!r.ok)throw 0;return r.text()}).then(x=>{cities=x.trim().split('\n').slice(1).map(l=>{const[n,c,r,lat,lon,tz,al]=l.split(',');return{n,c,r,lat:+lat,lon:+lon,tz,k:norm(n+' '+(al||''))}});
+ if(S.L.gps){S.L.n=named(S.L.lat,S.L.lon);save();status()}
+ if(!picked){const z=Intl.DateTimeFormat().resolvedOptions().timeZone,c=z!==S.L.tz&&cities.find(c=>c.tz===z);if(c)setL({n:label(c),lat:c.lat,lon:c.lon,tz:c.tz})}if($('q').value)show()}).catch(()=>{$('q').placeholder='Latitude, longitude'});
+window.app={get S(){return S},save,day,rows,dayOf,addD,T,locate:()=>$('loc').click(),redraw:draw,td:()=>dayOf(Date.now(),S.L.tz)};
+}</script><script src="more.js"></script></body></html>

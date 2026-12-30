@@ -1,0 +1,5 @@
+Adhan recordings. All were trimmed of leading silence, levelled and re-encoded; short copies end at a pause so they fit iPhone's 30-second limit.
+
+khalaf1, khalaf2, khalaf_fajr: Ahmed Khalaf, original recordings, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://github.com/nandxorandor/Athan
+azeez: Aaqib Azeez, uploaded by Atcovi, CC0 1.0. Source: https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3
+synagda: Adam-synagda, CC0 1.0. Source: https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg
