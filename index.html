@@ -134,6 +134,7 @@ ul.n{padding-inline-start:20px;max-width:70ch;margin:12px 0 0}.n li{margin-botto
 <label for="ia">Isha: twilight gone<select id="ia"><option value="18" selected>White twilight, 18°</option><option value="17">17°</option><option value="16">Red twilight, late, 16°</option><option value="15">Red twilight, middle, 15°</option><option value="14">Red twilight, early, 14°</option></select></label>
 <label for="hl">When twilight never ends<select id="hl"><option value="7" selected>One-seventh of the night</option><option value="2">Middle of the night</option><option value="a">Angle ÷ 60 of the night</option></select></label>
 <label for="tz">Time zone<select id="tz"></select></label>
+<label for="jt">Jumu’ah at your mosque<input id="jt" type="time" style="width:100%;display:block;margin-top:4px;min-height:44px"><small>Leave blank for the UAE’s official time</small></label>
 <label for="ck">Clock<select id="ck"><option value="12" selected>12-hour</option><option value="24">24-hour</option></select></label>
 </div>
 <div style="display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:18px"><label for="auto" style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="auto">Update my location each time I open the app</label><button id="forget">Forget my location</button><a href="privacy.html" style="color:inherit">Privacy policy</a></div>
@@ -142,6 +143,8 @@ ul.n{padding-inline-start:20px;max-width:70ch;margin:12px 0 0}.n li{margin-botto
 <section class="band" style="padding-top:0"><div class="in"><h2>What to know before relying on this</h2><ul class="n">
 <li>Times are calculated for a flat horizon at ground level. Hills, height and weather can shift them by a few minutes. For fasting, or praying close to a limit, follow your local mosque or authority.</li>
 <li>Isha’s end is the middle of the night, from sunset to Fajr. Both schools still count Isha as valid until Fajr, though delaying it past midnight is discouraged.</li>
+<li>Tahajjud is a voluntary prayer. Its time here is the last third of the night, counted from sunset to Fajr. It can be prayed any time after Isha and sleep, and this part is the best.</li>
+<li>Jumu’ah shares Dhuhr’s time, but each mosque sets when its sermon starts. In the UAE the official time is 12:45 pm, though Sharjah is reported to differ. Elsewhere, add your mosque’s time in the settings.</li>
 <li>For Asr, delaying until the sun turns yellow without need is disliked. That has no exact clock time, so it isn’t shown.</li>
 <li>In the Hanafi setting, Dhuhr runs until the 2× shadow. The stricter course is to pray it before 1×, which is why that stays as “Best before”. Hanafi Asr starts at the 2× mark where Jibreel ﷺ prayed on the second day, so its “Best before” is the yellowing of the sun instead.</li>
 <li>Hijri dates use the Umm al-Qura calendar and may differ from local moon sighting.</li>
@@ -178,8 +181,8 @@ const day=(ds,L,o)=>{const p=base(addD(ds,-1),L,o),b=base(ds,L,o),n=base(addD(ds
  const part=a=>o.hl==='a'?a/60:1/+o.hl;
  const faj=(c,pr)=>c.f??c.rise-(c.rise-pr.set)*part(o.fa);
  const fajr=faj(b,p),nf=faj(n,b),estF=b.f==null,estI=b.i==null,isha=b.i??b.set+(n.rise-b.set)*part(o.ia);
- const N=nf-b.set,third=b.set+N/3,half=b.set+N/2,a1=b.asr(1),a2=b.asr(2);
- return{...b,fajr,isha,estF,estI,nf,third:third>isha?third:null,half:half>isha?half:null,lit:b.lit>fajr?b.lit:null,a1,a2,asr1:a1,A:o.m===2?a2:a1}};
+ const N=nf-b.set,third=b.set+N/3,half=b.set+N/2,last=Math.max(b.set+N*2/3,isha),a1=b.asr(1),a2=b.asr(2);
+ return{...b,fajr,isha,estF,estI,nf,third:third>isha?third:null,half:half>isha?half:null,lit:b.lit>fajr?b.lit:null,last,a1,a2,asr1:a1,A:o.m===2?a2:a1}};
 /* ---- state ---- */
 const HOME={n:'Dubai, United Arab Emirates',lat:25.2048,lon:55.2708,tz:'Asia/Dubai'};
 let S={auto:false,L:{n:'Dubai, United Arab Emirates',lat:25.2048,lon:55.2708,tz:'Asia/Dubai'},m:1,fa:18,ia:18,hl:'7',ck:'12'},picked=false,cities=[],ds=null,scrub=null,D,P;
@@ -195,6 +198,13 @@ const rows=d=>{const h=S.m===2,is=up(d.isha),as=up(d.A);return[
  {n:'Asr',s:as,b:h?null:down(d.a2),bt:'Before sun yellows',e:down(d.set),x:h?'2× shadow, ends at sunset':'1× shadow, best before 2×, ends at sunset'},
  {n:'Maghrib',s:up(d.set),b:null,bt:'Pray promptly',e:is,x:'Sunset, ends when twilight is gone'},
  {n:'Isha',s:is,b:d.third&&down(d.third),bt:'Pray promptly',e:down(d.half??d.nf),x:(d.estI?'Estimated start':'Twilight gone')+(d.third?', best before one-third of the night':'')+(d.half?', ends at the middle of the night':', ends at Fajr because the night is so short')}]};
+/* Voluntary night prayer and Friday prayer: shown in the list only, so reminders and widgets keep their five prayers. */
+const night=d=>({n:'Tahajjud',s:up(d.last),b:null,bt:'Voluntary',e:down(d.nf),x:'Last third of tonight, ends at tomorrow’s Fajr'});
+const friday=s=>new Date(s+'T12:00Z').getUTCDay()===5;
+// The UAE has one official time. Sharjah is reported to keep its own, so it is left for the person to set.
+const jumTime=s=>S.jum&&S.jumTz===S.L.tz?{t:S.jum,own:true}:S.L.tz==='Asia/Dubai'&&s>='2026-01-02'&&!/oman|sharjah|kh(aw|o)r fakkan|kalba|dhayd|dibba al-hisn|al majaz|halwan|sajaah|al madam/.test(norm(S.L.n))?{t:'12:45'}:null;
+const jumuah=(s,five)=>{const j=jumTime(s),du=five[1].s,as=five[2].s;if(!j)return{n:'Jumu’ah',s:null,b:null,bt:'See mosque',e:as,x:'Add your mosque’s time in Settings. Replaces Dhuhr if you attend'};
+ const[a,b]=j.t.split(':').map(Number),t=wall(s,a*60+b,S.L.tz);return{n:'Jumu’ah',s:t,b:null,bt:'Arrive early',e:as,x:(j.own?'Your mosque’s time':'Sermon starts, UAE official time')+(t<du||t>=as?'. This is outside today’s Dhuhr time, so check it':'. Replaces Dhuhr if you attend')}};
 /* ---- drawing ---- */
 const mix=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-k)+parseInt(b.substr(i,2),16)*k).toString(16).padStart(2,'0')).join('');
 const stops=[[-18,'#071a33','#0c2b4a','#24313d'],[-8,'#163a63','#7a5a86','#4b4a50'],[-1,'#3f7fa6','#ff9d86','#a5826e'],[8,'#58b4cf','#ffe0b8','#dcb98a'],[25,'#2f9fc6','#c5ecef','#ecd2a2']];
@@ -214,22 +224,23 @@ const draw=()=>{const g=$('sky'),W=g.clientWidth||360,H=270,gy=196,t=at(),a=sun(
  const s=a>0?1/Math.tan(a*R):0;$('say').textContent=`${T(t)}: `+(a>.5?`shadow is ${s>20?'over 20':s.toFixed(2)}× the stick’s height.`+(D.polar?'':` It was ${s0.toFixed(2)}× at noon.`):a>-.84?'the sun is on the horizon.':`the sun is ${(-a).toFixed(0)}° below the horizon.`);
  if(scrub==null)$('t').value=Math.floor((t+off(t,S.L.tz))/MIN)%1440};
 /* ---- text ---- */
-const status=()=>{const t=Date.now(),td=dayOf(t,S.L.tz),o=S,d0=rows(day(addD(td,-1),S.L,o)),d1=rows(day(td,S.L,o)),d2=rows(day(addD(td,1),S.L,o)),all=[d0[4],...d1,d2[0]];
- const c=all.findLast(r=>t>=r.s&&t<r.e),nx=all.find(r=>r.s>t);$('now').textContent=c?`${c.n}, ${dur(c.e-t)} left`:`${nx.n} in ${dur(nx.s-t)}`;
- $('sub').textContent=(c?`Ends ${T(c.e)}. `:'')+(nx?`${c?'Next: ':''}${nx.n} at ${T(nx.s)}`:'');
- $('place').textContent=`${S.L.n} · ${T(t)}`;return td===ds&&c&&d1.includes(c)?c.n:''};
+const status=()=>{const t=Date.now(),td=dayOf(t,S.L.tz),D0=day(addD(td,-1),S.L,S),D1=day(td,S.L,S),d1=rows(D1),n0=night(D0),all=[rows(D0)[4],n0,...d1,night(D1),rows(day(addD(td,1),S.L,S))[0]].sort((a,b)=>a.s-b.s);
+ const on=all.filter(r=>t>=r.s&&t<r.e),c=on.findLast(r=>r.n!=='Tahajjud')||on[0],nx=all.find(r=>r.s>t),j=friday(td)?jumuah(td,d1):null;$('now').textContent=c?`${c.n}, ${dur(c.e-t)} left`:`${nx.n} in ${dur(nx.s-t)}`;
+ $('sub').textContent=(c?`Ends ${T(c.e)}. `:'')+(nx?`${c?'Next: ':''}${nx.n} at ${T(nx.s)}`:'')+(j?.s>t?`. Jumu’ah at ${T(j.s)}`:'');
+ $('place').textContent=`${S.L.n} · ${T(t)}`;return td===ds&&c&&(c===n0||d1.includes(c))?c.n:''};
 const nice=(s,o)=>new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',...o}).format(Date.parse(s+'T12:00Z'));
-const list=()=>{const cur=status();$('list').innerHTML=P.map(r=>`<div class="r${r.n===cur?' on':''}"><b>${r.n}</b><span class="s">${T(r.s)}</span><span class="e">${r.b?T(r.b):`<i>${r.bt||'—'}</i>`}</span><span class="e">${T(r.e)}</span><small>${r.x}</small></div>`).join('')};
+const list=()=>{const cur=status();$('list').innerHTML=[...P.slice(0,2),...(friday(ds)?[jumuah(ds,P)]:[]),...P.slice(2),night(D)].map(r=>`<div class="r${r.n===cur?' on':''}"><b>${r.n}</b><span class="s">${r.s?T(r.s):'<i>Not set</i>'}</span><span class="e">${r.b?T(r.b):`<i>${r.bt||'—'}</i>`}</span><span class="e">${T(r.e)}</span><small>${r.x}</small></div>`).join('')};
 const all=()=>{const td=dayOf(Date.now(),S.L.tz);ds||=td;D=day(ds,S.L,S);P=rows(D);$('d').value=ds;let hj='';try{hj=nice(ds,{calendar:'islamic-umalqura',day:'numeric',month:'long',year:'numeric'})}catch{}
  $('dt').innerHTML=nice(ds,{weekday:'long',day:'numeric',month:'long'})+`<br><small>${esc(hj)}</small>`;
  const w=D.polar?'The sun does not rise and set normally here on this date. These times are estimated from latitude 45° at the same longitude. Ask a local scholar or mosque which times to follow.':D.estF||D.estI?'Twilight does not fully end here on this date, so the marked start times are estimates. Mosques use different methods; you can change it in the settings below.':'';$('warn').textContent=w;$('warn').hidden=!w;
  list();draw();window.more?.changed();
  const m=ds.slice(0,7),n=new Date(Date.UTC(+ds.slice(0,4),+ds.slice(5,7),0)).getUTCDate();$('mt').textContent='Start times in '+nice(ds,{month:'long',year:'numeric'});
- $('mon').innerHTML='<thead><tr><th>Day</th><th>Fajr</th><th>Sunrise</th><th>Dhuhr</th><th>Asr</th><th>Maghrib</th><th>Isha</th></tr></thead><tbody>'+Array.from({length:n},(_,i)=>{const k=m+'-'+String(i+1).padStart(2,'0'),e=day(k,S.L,S),r=rows(e);return`<tr${k===ds?' class="on"':''}><td>${nice(k,{weekday:'short',day:'numeric'})}</td><td>${Q(r[0].s)}</td><td>${Q(r[0].e)}</td>${[1,2,3,4].map(j=>`<td>${Q(r[j].s)}</td>`).join('')}</tr>`}).join('')+'</tbody>'};
+ $('mon').innerHTML='<thead><tr><th>Day</th><th>Fajr</th><th>Sunrise</th><th>Dhuhr</th><th>Asr</th><th>Maghrib</th><th>Isha</th><th>Last third</th></tr></thead><tbody>'+Array.from({length:n},(_,i)=>{const k=m+'-'+String(i+1).padStart(2,'0'),e=day(k,S.L,S),r=rows(e);return`<tr${k===ds?' class="on"':''}><td>${nice(k,{weekday:'short',day:'numeric'})}</td><td>${Q(r[0].s)}</td><td>${Q(r[0].e)}</td>${[1,2,3,4].map(j=>`<td>${Q(r[j].s)}</td>`).join('')}<td>${Q(night(e).s)}</td></tr>`}).join('')+'</tbody>'};
 /* ---- controls ---- */
 const zones=()=>{let z=[];try{z=Intl.supportedValuesOf('timeZone')}catch{}if(!z.includes(S.L.tz))z=[S.L.tz,...z];$('tz').innerHTML=z.map(x=>`<option>${esc(x)}</option>`).join('');$('tz').value=S.L.tz};
-const sync=()=>{$('m'+S.m).checked=true;for(const k of['fa','ia','hl','ck'])$(k).value=String(S[k]);zones()};
-const setL=L=>{const follow=!ds||ds===dayOf(Date.now(),S.L.tz);S.L=L;if(follow)ds=null;scrub=null;$('q').value='';zones();all()};
+const jt=()=>{$('jt').value=S.jum&&S.jumTz===S.L.tz?S.jum:''};
+const sync=()=>{$('m'+S.m).checked=true;for(const k of['fa','ia','hl','ck'])$(k).value=String(S[k]);jt();zones()};
+const setL=L=>{const follow=!ds||ds===dayOf(Date.now(),S.L.tz);S.L=L;if(follow)ds=null;scrub=null;$('q').value='';zones();jt();all()};
 const pick=L=>{$('msg').hidden=true;asked++;if(!L.gps)S.auto=false;$('auto').checked=S.auto;picked=true;setL(L);save();shut();$('q').blur()};
 const reg=(()=>{try{return new Intl.DisplayNames('en',{type:'region'})}catch{return{of:x=>x}}})();
 const label=c=>`${c.n}, ${c.r?c.r+', ':''}${reg.of(c.c)}`,norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f‘’'`ʼ]/g,'').toLowerCase().replace(/[øœłıđðßæə]/g,c=>({ø:'o',œ:'oe',ł:'l',ı:'i',đ:'d',ð:'d',ß:'ss',æ:'ae',ə:'a'})[c]);
@@ -256,7 +267,9 @@ $('forget').onclick=()=>{asked++;S.ok=false;S.auto=false;$('auto').checked=false
 let prompt0=null;const web=!window.appShell?.native,alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(web&&!alone){$('inst').hidden=false;addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt0=e});addEventListener('appinstalled',()=>{$('inst').hidden=true})}
 $('inst').onclick=async()=>{if(prompt0){prompt0.prompt();prompt0=null}else $('how').showModal()};$('ok').onclick=()=>$('how').close();
-if(web&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(web&&'serviceWorker'in navigator){const had=navigator.serviceWorker.controller,t0=Date.now();navigator.serviceWorker.register('sw.js').catch(()=>{});
+ // Show a new version straight away, but only if the app was just opened.
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&Date.now()-t0<15000)location.reload()})}
 let hits=[],sel=0;const shut=()=>{$('hits').hidden=true;$('q').setAttribute('aria-expanded','false');$('q').removeAttribute('aria-activedescendant')};
 const show=()=>{const v=$('q').value.trim();if(!v)return shut();const c=v.match(/^(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)$/);let msg='';hits=[];
  if(c){const lat=+c[1],lon=+c[2];if(Math.abs(lat)<=90&&Math.abs(lon)<=180){let b=null,bd=1e9;for(const x of cities){const dl=Math.abs(x.lon-lon),q=(x.lat-lat)**2+(Math.min(dl,360-dl)*Math.cos(lat*R))**2;if(q<bd){bd=q;b=x}}
@@ -271,6 +284,7 @@ $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tak
 $('hits').addEventListener('mousedown',e=>e.preventDefault());$('hits').addEventListener('click',e=>{const l=e.target.closest('[data-i]');if(l)take(+l.dataset.i)});
 for(const k of[1,2])$('m'+k).addEventListener('change',()=>{S.m=k;save();all()});
 for(const k of['fa','ia','hl','ck'])$(k).addEventListener('change',e=>{S[k]=k==='fa'||k==='ia'?+e.target.value:e.target.value;save();all()});
+$('jt').addEventListener('change',e=>{S.jum=e.target.value;S.jumTz=S.L.tz;save();all()});
 $('tz').addEventListener('change',e=>{S.L={...S.L,tz:e.target.value};picked=true;save();all()});
 const go=x=>{ds=x;scrub=x===dayOf(Date.now(),S.L.tz)?null:+$('t').value;all()};
 $('prev').onclick=()=>go(addD(ds,-1));$('next').onclick=()=>go(addD(ds,1));$('today').onclick=$('live').onclick=()=>go(dayOf(Date.now(),S.L.tz));$('d').addEventListener('change',e=>{if(e.target.value)go(e.target.value)});
