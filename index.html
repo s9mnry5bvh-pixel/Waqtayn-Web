@@ -275,9 +275,11 @@ $('forget').onclick=()=>{asked++;S.ok=false;S.auto=false;$('auto').checked=false
 let prompt0=null;const web=!window.appShell?.native,alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(web&&!alone){$('inst').hidden=false;addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt0=e});addEventListener('appinstalled',()=>{$('inst').hidden=true})}
 $('inst').onclick=async()=>{if(prompt0){prompt0.prompt();prompt0=null}else $('how').showModal()};$('ok').onclick=()=>$('how').close();
-if(web&&'serviceWorker'in navigator){const had=navigator.serviceWorker.controller,t0=Date.now();navigator.serviceWorker.register('sw.js').catch(()=>{});
- // Show a new version straight away, but only if the app was just opened.
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&Date.now()-t0<15000)location.reload()})}
+if(web&&'serviceWorker'in navigator){const had=navigator.serviceWorker.controller;let seenAt=Date.now(),reg;
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r}).catch(()=>{});
+ // Look for a new version whenever the app comes back to the screen, and show it if that was moments ago.
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){seenAt=Date.now();reg?.update().catch(()=>{})}});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!document.hidden&&Date.now()-seenAt<20000&&$('ar').hidden)location.reload()})}
 let hits=[],sel=0;const shut=()=>{$('hits').hidden=true;$('q').setAttribute('aria-expanded','false');$('q').removeAttribute('aria-activedescendant')};
 const show=()=>{const v=$('q').value.trim();if(!v)return shut();const c=v.match(/^(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)$/);let msg='';hits=[];
  if(c){const lat=+c[1],lon=+c[2];if(Math.abs(lat)<=90&&Math.abs(lon)<=180){let b=null,bd=1e9;for(const x of cities){const dl=Math.abs(x.lon-lon),q=(x.lat-lat)**2+(Math.min(dl,360-dl)*Math.cos(lat*R))**2;if(q<bd){bd=q;b=x}}
