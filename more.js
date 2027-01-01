@@ -32,10 +32,14 @@ let aimed=false,last='';
 const aim=({off,down})=>{const ok=Math.abs(off)<4,t=ok?'You are facing the Kaaba':`Turn ${off>0?'right':'left'} ${Math.round(Math.abs(off))}°`,arrow=!ok&&Math.abs(off)>14?(off>0?'r':'l'):'';
  if(ok&&!aimed)navigator.vibrate?.(40);aimed=ok;const k=t+arrow+down;if(k===last)return;last=k;
  $('arb').textContent=down?'Raise your phone to look ahead':t;$('arr').hidden=!arrow||down;$('arr').className=arrow};
-const openAR=async()=>{if(near)return say('qm','You are very close to the Kaaba, so a compass can’t place it accurately. Follow the signs in the mosque.');
+let pinch=0,from=1;const gap=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+$('ar').addEventListener('touchstart',e=>{if(e.touches.length===2){pinch=gap(e);from=A.S.arz||1}},{passive:true});
+$('ar').addEventListener('touchmove',e=>{e.preventDefault();if(e.touches.length===2&&pinch)A.S.arz=Q.setSize(from*gap(e)/pinch)},{passive:false});
+$('ar').addEventListener('touchend',()=>{if(pinch){pinch=0;A.save()}});
+const openAR=async()=>{Q.setSize(A.S.arz||1);if(near)return say('qm','You are very close to the Kaaba, so a compass can’t place it accurately. Follow the signs in the mosque.');
  if(!await compass())return;$('ar').hidden=false;document.body.style.overflow='hidden';last='';
  const km=Math.round(Q.distance(here(),Q.K)).toLocaleString('en');$('ars').textContent=`The real Kaaba is ${km} km away.`;
- try{const r=await Q.openAR({box:$('ar'),place:here(),onAim:aim});$('ars').textContent=`The real Kaaba is ${km} km away. This ${r.photo?'photo is shown as if it stood 32':'model is life-size, shown 42'} m ahead.`;if(!r.camera)$('ars').textContent='Camera access is off, so this shows the direction without your surroundings. You can allow it in your phone’s settings.'}
+ try{const r=await Q.openAR({box:$('ar'),place:here(),onAim:aim});$('ars').textContent=`The real Kaaba is ${km} km away. Pinch to resize the ${r.photo?'photo':'model'}.`;if(!r.camera)$('ars').textContent='Camera access is off, so this shows the direction without your surroundings. You can allow it in your phone’s settings.'}
  catch{endAR();say('qm','The AR view couldn’t start on this device. The compass still works.')}};
 $('cgo').onclick=compass;$('argo').onclick=()=>A.S.camOk?openAR():$('cam').showModal();
 $('camn').onclick=()=>$('cam').close();$('camy').onclick=()=>{A.S.camOk=true;A.save();$('cam').close();openAR()};
