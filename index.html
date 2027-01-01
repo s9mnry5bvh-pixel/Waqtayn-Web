@@ -146,7 +146,7 @@ ul.n{padding-inline-start:20px;max-width:70ch;margin:12px 0 0}.n li{margin-botto
 <li>In the UAE, times follow the official timetable, which adds a few minutes after sunset and midday and ends Fajr a little before sunrise. They should match your mosque to within a minute. To set the angles and minutes yourself, choose “Sun position only”.</li>
 <li>Elsewhere, Maghrib starts 3 minutes after sunset. Change that in the settings to match your mosque.</li>
 <li>Times are calculated for a flat horizon at ground level. Hills, height and weather can shift them by a few minutes. For fasting, or praying close to a limit, follow your local mosque or authority.</li>
-<li>Isha’s end is the middle of the night, from sunset to Fajr. Both schools still count Isha as valid until Fajr, though delaying it past midnight is discouraged.</li>
+<li>Isha’s end is the middle of the night, counted from sunset to sunrise, and its best time ends at one-third of that night. Some scholars count the night to Fajr instead, which ends Isha earlier. Both schools still count Isha as valid until Fajr, though delaying it past midnight is discouraged.</li>
 <li>Tahajjud is a voluntary prayer. Its time here is the last third of the night, counted from sunset to Fajr. It can be prayed any time after Isha and sleep, and this part is the best.</li>
 <li>Jumu’ah shares Dhuhr’s time, but each mosque sets when its sermon starts. In the UAE the official time is 12:45 pm, though Sharjah is reported to differ. Elsewhere, add your mosque’s time in the settings.</li>
 <li>For Asr, delaying until the sun turns yellow without need is disliked. That has no exact clock time, so it isn’t shown.</li>
@@ -188,8 +188,9 @@ const day0=(ds,L,o)=>{const p=base(addD(ds,-1),L,o),b=base(ds,L,o),n=base(addD(d
  const part=a=>o.hl==='a'?a/60:1/+o.hl;
  const faj=(c,pr)=>c.f??c.rise-(c.rise-pr.set)*part(o.fa);
  const fajr=faj(b,p),nf=faj(n,b),estF=b.f==null,estI=b.i==null,isha=b.i??b.set+(n.rise-b.set)*part(o.ia);
- const N=nf-b.set,third=b.set+N/3,half=b.set+N/2,last=Math.max(b.set+N*2/3,isha),a1=b.asr(1),a2=b.asr(2);
- return{...b,fajr,isha,estF,estI,nf,third:third>isha?third:null,half:half>isha?half:null,lit:b.lit>fajr?b.lit:null,last,a1,a2,asr1:a1,A:o.m===2?a2:a1}};
+ // Isha's limits divide the night from sunset to sunrise; the last third for Tahajjud runs to Fajr.
+ const N=nf-b.set,W=n.rise-b.set,third=b.set+W/3,half=b.set+W/2,last=Math.max(b.set+N*2/3,isha),a1=b.asr(1),a2=b.asr(2);
+ return{...b,fajr,isha,estF,estI,nf,third:third>isha&&third<nf?third:null,half:half>isha&&half<nf?half:null,lit:b.lit>fajr?b.lit:null,last,a1,a2,asr1:a1,A:o.m===2?a2:a1}};
 /* ---- state ---- */
 const HOME={n:'Dubai, United Arab Emirates',lat:25.2048,lon:55.2708,tz:'Asia/Dubai'};
 let S={auto:false,of:'uae',mg:3,L:{n:'Dubai, United Arab Emirates',lat:25.2048,lon:55.2708,tz:'Asia/Dubai'},m:1,fa:18,ia:18,hl:'7',ck:'12'},picked=false,cities=[],ds=null,scrub=null,D,P;
@@ -205,7 +206,7 @@ const rows=d=>{const h=S.m===2,k=d.ok,is=k?pub(d.isha,.6):up(d.isha),as=k?pub(d.
  {n:'Dhuhr',s:k?pub(d.noon,3.25):up(d.noon),b:h?down(d.a1):as,e:as,x:h?'Sun past its highest point, best before 1×, ends at 2× shadow':'Sun past its highest point, ends at 1× shadow'},
  {n:'Asr',s:as,b:h?null:down(d.a2),bt:'Before sun yellows',e:down(d.set),x:h?'2× shadow, ends at sunset':'1× shadow, best before 2×, ends at sunset'},
  {n:'Maghrib',s:mg,b:null,bt:'Pray promptly',e:is,x:`Sunset is at ${T(up(d.set))}, ends when twilight is gone`},
- {n:'Isha',s:is,b:d.third&&down(d.third),bt:'Pray promptly',e:down(d.half??d.nf),x:(d.estI?'Estimated start':'Twilight gone')+(d.third?', best before one-third of the night':'')+(d.half?', ends at the middle of the night':', ends at Fajr because the night is so short')}]};
+ {n:'Isha',s:is,b:d.third&&down(d.third),bt:'Pray promptly',e:down(d.half??d.nf),x:(d.estI?'Estimated start':'Twilight gone')+(d.third?', best before one-third of the night':'')+(d.half?', ends halfway from sunset to sunrise':', ends at Fajr because the night is so short')}]};
 /* Voluntary night prayer and Friday prayer: shown in the list only, so reminders and widgets keep their five prayers. */
 const night=d=>({n:'Tahajjud',s:up(d.last),b:null,bt:'Voluntary',e:down(d.nf),x:'Last third of tonight, ends at tomorrow’s Fajr'});
 const friday=s=>new Date(s+'T12:00Z').getUTCDay()===5;
