@@ -1,0 +1,10 @@
+{
+  // The reminder server. Cloudflare builds it from this file; the website itself is on GitHub Pages.
+  "name": "waqtayn-reminders",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "Hub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }]
+}
